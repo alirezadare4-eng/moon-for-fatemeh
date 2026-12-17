@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ماه و چشم‌های فاطمه</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2303060c'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23e8dfd0'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Non-blocking font load so the page always opens instantaneously -->
+  <link href="https://fonts.googleapis.com/css2?family=Gulzar&family=Vazirmatn:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Gulzar&family=Vazirmatn:wght@300;400;500&display=swap" rel="stylesheet" />
+  </noscript>
+  <style>
+    :root {
+      --sky-top: #020409;
+      --sky-mid: #050a14;
+      --sky-bottom: #08101f;
+      --moon-gold: #eedbb9;
+      --ivory: #f7f4ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--sky-top);
+      color: var(--ivory);
+      font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 26%, rgba(120, 146, 190, 0.10), transparent 52%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-bottom) 100%);
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    #skyCanvas {
+      z-index: 1;
+    }
+
+    .reveal-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 22px max(86px, env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+
+    .moon-wrap {
+      position: relative;
+      width: clamp(165px, min(42vw, 25vh), 235px);
+      height: clamp(165px, min(42vw, 25vh), 235px);
+      display: grid;
+      place-items: center;
+      margin-bottom: clamp(8px, 1.6vh, 18px);
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 2.1s cubic-bezier(0.22, 1, 0.36, 1), transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-layer.revealed .moon-wrap {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .moon-corona {
+      position: absolute;
+      inset: -60%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle closest-side, rgba(226, 214, 192, 0.16) 0%, rgba(145, 170, 210, 0.06) 52%, rgba(0, 0, 0, 0) 96%);
+      animation: moonBreathe 8s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    @keyframes moonBreathe {
+      0% { transform: scale(0.96); opacity: 0.78; }
+      100% { transform: scale(1.05); opacity: 1; }
+    }
+
+    .moon-photo {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .eyes-wrap {
+      position: relative;
+      width: clamp(285px, min(86vw, 54vh), 440px);
+      margin-top: clamp(-14px, -2vh, -6px);
+      margin-bottom: clamp(8px, 1.8vh, 18px);
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      transition: opacity 2.3s cubic-bezier(0.22, 1, 0.36, 1) 0.3s, transform 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+    }
+
+    .reveal-layer.revealed .eyes-wrap {
+      opacity: 0.94;
+      transform: translateY(0) scale(1);
+    }
+
+    .eyes-img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .caption-wrap {
+      text-align: center;
+      max-width: 440px;
+    }
+
+    .caption-title {
+      font-family: 'Gulzar', 'Vazirmatn', Georgia, serif;
+      font-size: clamp(1.8rem, min(5.8vw, 4.4vh), 2.55rem);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--moon-gold);
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.85);
+      margin-bottom: 4px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 1.3s ease 0.55s, transform 1.3s ease 0.55s;
+    }
+
+    .caption-sub {
+      font-size: clamp(0.92rem, min(3.3vw, 2.2vh), 1.08rem);
+      font-weight: 300;
+      line-height: 1.95;
+      color: rgba(247, 244, 238, 0.90);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.3s ease 0.9s, transform 1.3s ease 0.9s;
+    }
+
+    .reveal-layer.revealed .caption-title,
+    .reveal-layer.revealed .caption-sub {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #cloudCanvas {
+      z-index: 3;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .cloud-whisper {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .cloud-whisper.hidden {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+
+    .cloud-whisper p {
+      font-family: 'Gulzar', 'Vazirmatn', Georgia, serif;
+      font-size: clamp(1.5rem, 4.8vw, 2.1rem);
+      color: rgba(240, 244, 250, 0.90);
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.92);
+    }
+
+    .controls-dock {
+      position: absolute;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(6, 10, 19, 0.65);
+      border: 1px solid rgba(220, 230, 245, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(247, 244, 238, 0.86);
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 400;
+      padding: 7px 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
+    }
+
+    .dock-btn:hover {
+      background: rgba(220, 230, 245, 0.08);
+    }
+
+    .dock-btn:active {
+      transform: scale(0.96);
+    }
+
+    .dock-btn.active {
+      background: rgba(238, 219, 185, 0.16);
+      color: var(--moon-gold);
+    }
+
+    .dock-btn[hidden] {
+      display: none;
+    }
+
+    .dock-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .moon-corona {
+        animation: none;
+      }
+      .moon-wrap,
+      .eyes-wrap,
+      .caption-title,
+      .caption-sub {
+        transition: opacity 0.4s ease;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <canvas id="skyCanvas" aria-hidden="true"></canvas>
+
+    <section class="reveal-layer" id="revealLayer" aria-live="polite">
+      <div class="moon-wrap">
+        <div class="moon-corona" aria-hidden="true"></div>
+        <img class="moon-photo" id="moonPhoto" src="./moon.png" alt="ماه کامل در شب" />
+      </div>
+
+      <div class="eyes-wrap">
+        <img class="eyes-img" id="eyesImg" src="./eyes.png" alt="چشم‌های فاطمه" />
+      </div>
+
+      <div class="caption-wrap">
+        <h1 class="caption-title">می‌گن ماه قشنگه...</h1>
+        <p class="caption-sub">چون هنوز چشم‌های تو رو ندیدن، فاطمه.</p>
+      </div>
+    </section>
+
+    <canvas id="cloudCanvas" aria-hidden="true"></canvas>
+
+    <div class="cloud-whisper" id="cloudWhisper">
+      <p>امشب یه ماهِ قشنگ‌تر پشتِ ابرها قایم شده...</p>
+    </div>
+
+    <nav class="controls-dock" aria-label="ابزارهای صفحه">
+      <button class="dock-btn" id="soundBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+        <span>آهنگِ ملو</span>
+      </button>
+
+      <button class="dock-btn" id="replayBtn" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>دوباره ابر بیاد</span>
+      </button>
+    </nav>
+    <audio id="customSong" src="./song.mp3" loop preload="auto" playsinline></audio>
+  </main>
+
+  <script>
+    (() => {
+      const skyCanvas = document.getElementById('skyCanvas');
+      const skyCtx = skyCanvas.getContext('2d');
+      const cloudCanvas = document.getElementById('cloudCanvas');
+      const cloudCtx = cloudCanvas.getContext('2d');
+
+      const revealLayer = document.getElementById('revealLayer');
+      const cloudWhisper = document.getElementById('cloudWhisper');
+      const soundBtn = document.getElementById('soundBtn');
+      const replayBtn = document.getElementById('replayBtn');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const cloudImg = new Image();
+      let cloudReady = false;
+      cloudImg.onload = () => {
+        cloudReady = true;
+      };
+      cloudImg.src = './clouds.png';
+
+      let isParting = false;
+      let partStartTime = 0;
+      let partProgress = 0;
+      let autoOpenTimer = null;
+
+      const stars = [];
+      const bgDriftingClouds = [];
+
+      function initScene() {
+        stars.length = 0;
+        bgDriftingClouds.length = 0;
+
+        const starCount = width < 600 ? 95 : 170;
+        for (let i = 0; i < starCount; i++) {
+          const bright = Math.random() > 0.88;
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: bright ? (0.8 + Math.random() * 0.6) : (0.35 + Math.random() * 0.65),
+            alpha: bright ? (0.55 + Math.random() * 0.4) : (0.18 + Math.random() * 0.38),
+            speed: 0.6 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            warm: i % 6 === 0
+          });
+        }
+
+        for (let i = 0; i < 3; i++) {
+          bgDriftingClouds.push({
+            x: (i - 1) * width * 0.55,
+            y: height * (0.16 + i * 0.24),
+            w: Math.max(width * 1.15, 760),
+            h: Math.max(width * 1.15, 760) * 0.5625,
+            vx: (i % 2 === 0 ? 1 : -1) * (5 + i * 2.5),
+            alpha: 0.22 + (i % 2) * 0.08,
+            flip: i === 1
+          });
+        }
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        skyCanvas.width = Math.floor(width * dpr);
+        skyCanvas.height = Math.floor(height * dpr);
+        skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        cloudCanvas.width = Math.floor(width * dpr);
+        cloudCanvas.height = Math.floor(height * dpr);
+        cloudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        initScene();
+      }
+
+      function startParting() {
+        if (isParting) return;
+        isParting = true;
+        partStartTime = performance.now();
+        clearTimeout(autoOpenTimer);
+        cloudWhisper.classList.add('hidden');
+        revealLayer.classList.add('revealed');
+        cloudCanvas.style.pointerEvents = 'none';
+        setTimeout(() => {
+          replayBtn.hidden = false;
+        }, 1800);
+      }
+
+      function resetClouds() {
+        isParting = false;
+        partStartTime = 0;
+        partProgress = 0;
+        replayBtn.hidden = true;
+        revealLayer.classList.remove('revealed');
+        cloudWhisper.classList.remove('hidden');
+        cloudCanvas.style.pointerEvents = 'auto';
+        clearTimeout(autoOpenTimer);
+        autoOpenTimer = setTimeout(startParting, 1200);
+      }
+
+      cloudCanvas.addEventListener('pointerdown', startParting);
+      replayBtn.addEventListener('click', resetClouds);
+
+      // Mellow romantic Felt-Piano + Warm Strings Ballad synthesizer
+      let audioCtx = null;
+      let masterGain = null;
+      let reverbSend = null;
+      let isSoundOn = false;
+      let userManuallyPaused = false;
+      let barTimer = null;
+      let barIdx = 0;
+
+      // 4-bar romantic ballad at ~64 BPM (each bar = 3.75s, beat = 0.9375s)
+      const BEAT = 0.9375;
+      const BAR_MS = BEAT * 4 * 1000;
+      const balladBars = [
+        {
+          // Am9
+          pad: [220.00, 261.63, 329.63],
+          arp: [
+            [110.00, 0.0],
+            [164.81, 0.5],
+            [246.94, 1.0],
+            [261.63, 1.5],
+            [329.63, 2.25]
+          ],
+          melody: [
+            [659.25, 0.25, 1.6, 0.075], // E5
+            [587.33, 2.0,  0.9, 0.068], // D5
+            [523.25, 2.75, 1.0, 0.072], // C5
+            [493.88, 3.5,  0.9, 0.060]  // B4
+          ]
+        },
+        {
+          // Fmaj7
+          pad: [174.61, 220.00, 329.63],
+          arp: [
+            [87.31,  0.0],
+            [130.81, 0.5],
+            [196.00, 1.0],
+            [220.00, 1.5],
+            [261.63, 2.25]
+          ],
+          melody: [
+            [440.00, 0.25, 1.5, 0.072], // A4
+            [523.25, 1.75, 1.0, 0.070], // C5
+            [659.25, 2.5,  1.2, 0.076], // E5
+            [587.33, 3.5,  0.9, 0.062]  // D5
+          ]
+        },
+        {
+          // Cmaj7
+          pad: [130.81, 196.00, 246.94],
+          arp: [
+            [130.81, 0.0],
+            [196.00, 0.5],
+            [246.94, 1.0],
+            [329.63, 1.5],
+            [293.66, 2.25]
+          ],
+          melody: [
+            [523.25, 0.25, 1.5, 0.070], // C5
+            [659.25, 1.75, 1.1, 0.075], // E5
+            [587.33, 2.75, 1.0, 0.068], // D5
+            [523.25, 3.5,  0.9, 0.064]  // C5
+          ]
+        },
+        {
+          // G6 -> Em7 gentle resolve
+          pad: [196.00, 246.94, 293.66],
+          arp: [
+            [98.00,  0.0],
+            [146.83, 0.5],
+            [220.00, 1.0],
+            [246.94, 1.5],
+            [293.66, 2.25]
+          ],
+          melody: [
+            [493.88, 0.25, 1.4, 0.070], // B4
+            [587.33, 1.75, 1.0, 0.072], // D5
+            [523.25, 2.5,  0.9, 0.066], // C5
+            [493.88, 3.25, 1.2, 0.062]  // B4
+          ]
+        }
+      ];
+
+      function initAudioGraph() {
+        if (audioCtx) return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0;
+        masterGain.connect(audioCtx.destination);
+
+        // Warm dual-delay room echo for dreamy felt-piano intimacy
+        const delayL = audioCtx.createDelay();
+        delayL.delayTime.value = 0.36;
+        const delayR = audioCtx.createDelay();
+        delayR.delayTime.value = 0.52;
+
+        const echoFilter = audioCtx.createBiquadFilter();
+        echoFilter.type = 'lowpass';
+        echoFilter.frequency.value = 950;
+
+        const feedback = audioCtx.createGain();
+        feedback.gain.value = 0.32;
+
+        const wetGain = audioCtx.createGain();
+        wetGain.gain.value = 0.38;
+
+        reverbSend = audioCtx.createGain();
+        reverbSend.gain.value = 0.65;
+
+        reverbSend.connect(delayL);
+        delayL.connect(echoFilter);
+        echoFilter.connect(delayR);
+        delayR.connect(feedback);
+        feedback.connect(delayL);
+        echoFilter.connect(wetGain);
+        wetGain.connect(masterGain);
+      }
+
+      function playFeltNote(freq, startTime, duration, peakGain) {
+        if (!audioCtx || !masterGain) return;
+        // Fundamental + gentle warm 2nd harmonic (felt-piano character)
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, startTime);
+        osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.value = 0.16;
+
+        const toneFilter = audioCtx.createBiquadFilter();
+        toneFilter.type = 'lowpass';
+        toneFilter.frequency.setValueAtTime(Math.min(1400, freq * 3.2), startTime);
+        toneFilter.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 1.15), startTime + duration);
+
+        const env = audioCtx.createGain();
+        env.gain.setValueAtTime(0.0001, startTime);
+        env.gain.linearRampToValueAtTime(peakGain, startTime + 0.032);
+        env.gain.exponentialRampToValueAtTime(peakGain * 0.42, startTime + 0.45);
+        env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.6);
+
+        osc1.connect(toneFilter);
+        osc2.connect(g2);
+        g2.connect(toneFilter);
+        toneFilter.connect(env);
+        env.connect(masterGain);
+        if (reverbSend) env.connect(reverbSend);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(startTime + duration + 0.7);
+        osc2.stop(startTime + duration + 0.7);
+      }
+
+      function playWarmStrings(freqs, startTime) {
+        if (!audioCtx || !masterGain) return;
+        freqs.forEach((f) => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const env = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, startTime);
+          filter.type = 'lowpass';
+          filter.frequency.value = 340;
+
+          env.gain.setValueAtTime(0.0001, startTime);
+          env.gain.linearRampToValueAtTime(0.015, startTime + 1.1);
+          env.gain.exponentialRampToValueAtTime(0.0001, startTime + 4.1);
+
+          osc.connect(filter);
+          filter.connect(env);
+          env.connect(masterGain);
+          osc.start(startTime);
+          osc.stop(startTime + 4.2);
+        });
+      }
+
+      function scheduleBar() {
+        if (!audioCtx || !isSoundOn) return;
+        const bar = balladBars[barIdx % balladBars.length];
+        barIdx++;
+        const base = audioCtx.currentTime + 0.05;
+
+        playWarmStrings(bar.pad, base);
+        for (const [freq, beatOffset] of bar.arp) {
+          playFeltNote(freq, base + beatOffset * BEAT, 2.5, 0.052);
+        }
+        for (const [freq, beatOffset, dur, vol] of bar.melody) {
+          playFeltNote(freq, base + beatOffset * BEAT, dur * BEAT, vol);
+        }
+      }
+
+      const customSong = document.getElementById('customSong');
+      let usingCustomMp3 = false;
+      let fadeTimer = null;
+
+      function startSynthBallad() {
+        initAudioGraph();
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(0.85, now, 0.45);
+
+        scheduleBar();
+        clearInterval(barTimer);
+        barTimer = setInterval(scheduleBar, BAR_MS);
+      }
+
+      async function startAudio() {
+        if (isSoundOn) return;
+        isSoundOn = true;
+        soundBtn.classList.add('active');
+        soundBtn.setAttribute('aria-pressed', 'true');
+
+        if (customSong) {
+          try {
+            customSong.volume = 0;
+            await customSong.play();
+            usingCustomMp3 = true;
+            clearInterval(fadeTimer);
+            fadeTimer = setInterval(() => {
+              if (!isSoundOn) {
+                clearInterval(fadeTimer);
+                return;
+              }
+              customSong.volume = Math.min(0.85, customSong.volume + 0.08);
+              if (customSong.volume >= 0.85) clearInterval(fadeTimer);
+            }, 90);
+            return;
+          } catch (err) {
+            usingCustomMp3 = false;
+            if (err && err.name === 'NotAllowedError') {
+              isSoundOn = false;
+              soundBtn.classList.remove('active');
+              soundBtn.setAttribute('aria-pressed', 'false');
+              return;
+            }
+          }
+        }
+
+        startSynthBallad();
+      }
+
+      function stopAudio() {
+        if (!isSoundOn) return;
+        isSoundOn = false;
+        clearInterval(fadeTimer);
+        if (usingCustomMp3 && customSong) {
+          customSong.pause();
+        }
+        if (audioCtx && masterGain) {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setTargetAtTime(0, now, 0.35);
+          clearInterval(barTimer);
+        }
+        soundBtn.classList.remove('active');
+        soundBtn.setAttribute('aria-pressed', 'false');
+      }
+
+      function toggleSound() {
+        if (isSoundOn) {
+          userManuallyPaused = true;
+          stopAudio();
+        } else {
+          userManuallyPaused = false;
+          startAudio();
+        }
+      }
+
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSound();
+      });
+
+      // Auto-start song on first touch/click anywhere outside the button
+      function unlockAndPlayOnFirstTouch(e) {
+        if (e.target && e.target.closest && e.target.closest('#soundBtn')) return;
+        if (!userManuallyPaused && !isSoundOn) {
+          startAudio();
+        }
+        window.removeEventListener('pointerdown', unlockAndPlayOnFirstTouch);
+      }
+      window.addEventListener('pointerdown', unlockAndPlayOnFirstTouch);
+
+      // Try gentle autoplay immediately on load if browser permits
+      startAudio();
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function drawCloudLayer(targetCtx, x, y, w, h, alpha, flip) {
+        if (!cloudReady || alpha <= 0.005) return;
+        targetCtx.save();
+        targetCtx.globalAlpha = alpha;
+        if (flip) {
+          targetCtx.translate(x + w / 2, y + h / 2);
+          targetCtx.scale(-1, 1);
+          targetCtx.drawImage(cloudImg, -w / 2, -h / 2, w, h);
+        } else {
+          targetCtx.drawImage(cloudImg, x, y, w, h);
+        }
+        targetCtx.restore();
+      }
+
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        skyCtx.clearRect(0, 0, width, height);
+
+        for (const s of stars) {
+          const tw = 0.5 + 0.5 * Math.sin(now * 0.001 * s.speed + s.phase);
+          skyCtx.fillStyle = s.warm
+            ? `rgba(238, 219, 185, ${s.alpha * tw})`
+            : `rgba(220, 230, 245, ${s.alpha * tw})`;
+          skyCtx.beginPath();
+          skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          skyCtx.fill();
+        }
+
+        for (const c of bgDriftingClouds) {
+          c.x += c.vx * dt;
+          if (c.vx > 0 && c.x > width + 60) c.x = -c.w - 40;
+          if (c.vx < 0 && c.x + c.w < -60) c.x = width + 40;
+          drawCloudLayer(skyCtx, c.x, c.y, c.w, c.h, c.alpha, c.flip);
+        }
+
+        if (isParting && partProgress < 1) {
+          partProgress = Math.min(1, (now - partStartTime) / 2600);
+        }
+
+        cloudCtx.clearRect(0, 0, width, height);
+        const eased = easeInOutCubic(partProgress);
+        const fade = Math.max(0, 1 - eased);
+
+        if (fade > 0.005) {
+          cloudCtx.fillStyle = `rgba(2, 4, 9, ${0.95 * fade})`;
+          cloudCtx.fillRect(0, 0, width, height);
+
+          const cw = Math.max(width * 1.22, 820);
+          const ch = cw * 0.5625;
+          const idleShift = Math.sin(now * 0.00045) * 14;
+          const travel = width * 0.82 * eased;
+
+          drawCloudLayer(
+            cloudCtx,
+            width / 2 - cw * 0.60 - travel + idleShift,
+            height * 0.14,
+            cw,
+            ch,
+            0.95 * fade,
+            false
+          );
+          drawCloudLayer(
+            cloudCtx,
+            width / 2 - cw * 0.40 + travel - idleShift,
+            height * 0.24,
+            cw,
+            ch,
+            0.95 * fade,
+            true
+          );
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(animate);
+
+      autoOpenTimer = setTimeout(startParting, 1200);
+    })();
+  </script>
+</body>
+</html>
+
